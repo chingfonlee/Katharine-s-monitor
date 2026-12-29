@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: view-history
@@ -42,3 +43,11 @@ jobs:
           name: views-${{ github.run_number }}
           path: views_*.csv
           retention-days: 90
+
+      - if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f .stop_reached ]; then
+            gh workflow disable check.yml --repo "${{ github.repository }}"
+          fi
